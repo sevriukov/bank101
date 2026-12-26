@@ -120,6 +120,18 @@ CREATE TABLE m.leaf (
 
 
 
+CREATE TABLE m.agg_split (
+    dat date,
+    regn integer,
+    konto integer,
+    ch_id integer,
+    s_ir numeric,
+    s_iv numeric,
+    s_ora numeric,
+    s_ova numeric,
+    s_orp numeric,
+    s_ovp numeric
+);
 CREATE TABLE m.map (
     konto integer,
     ap integer,

@@ -30,11 +30,11 @@ select count(*) fixed_rows, count(distinct (regn, dat)) fixed_bank_dates from m.
 select count(*) flagged_bank_dates, count(*) filter (where share_of_balance > 0.01) over_1pct from m.dig_flag;
 drop table if exists m.dig_cell;
 create table m.dig_cell as
-select r.dat, r.regn, mp.ch_id, mp.srok,
+select r.dat, r.regn, r.ch_id, r.srok,
        sum(coalesce(f.ir, r.ir, 0) * (3 - 2 * r.ap)) v_rub, sum(coalesce(f.iv, r.iv, 0) * (3 - 2 * r.ap)) v_fx,
        sum(coalesce(r.ora, 0)) td_rub, sum(coalesce(r.ova, 0)) td_fx,
        sum(coalesce(r.orp, 0)) tc_rub, sum(coalesce(r.ovp, 0)) tc_fx
-  from m.r101 r join m.map mp using (konto, ap, dat) left join m.dig_fix f using (regn, dat, konto, ap)
+  from m.r101_leaf r left join m.dig_fix f using (regn, dat, konto, ap)   -- 25.12.2026: лист с делёжкой агрегаторов (02b)
  group by 1, 2, 3, 4;
 create index on m.dig_cell (regn, dat);
 analyze m.dig_cell;
@@ -42,5 +42,5 @@ analyze m.dig_cell;
 drop table if exists m.dig_axis;
 create table m.dig_axis as
 select row_number() over (order by t.side, c.ch_id, c.srok) - 1 as cell, c.ch_id, c.srok, t.name, t.side
-  from (select distinct ch_id, srok from m.map) c join m.tree t using (ch_id);
+  from (select distinct ch_id, srok from m.map union select 45, 1) c join m.tree t using (ch_id);   -- ячейка (45, 1) после исправления 30491 пуста, но сохранена: номера координат прежние
 select count(*) cells from m.dig_axis; select count(*) rows_cell from m.dig_cell;

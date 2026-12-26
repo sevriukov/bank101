@@ -13,6 +13,7 @@ load 2_clean/bank_date.csv.zst m.bank_date
 load 3_tree/tree.csv.zst m.tree
 load 3_tree/account_to_leaf.csv.zst m.knt
 load 3_tree/account_map.csv.zst m.map
+load 3_tree/aggregator_split.csv.zst m.agg_split
 load 3_tree/plan579.csv.zst m.plan579
 load 3_tree/leaf_values.csv.zst m.leaf
 load 3_tree/node_values.csv.zst m.node

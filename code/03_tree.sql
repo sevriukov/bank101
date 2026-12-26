@@ -1,4 +1,5 @@
 -- Чистая матрёшка, шаг 3: свёртка по дереву на всех уровнях и контроль качества.
+-- 25.12.2026: лист берётся из m.r101_leaf (02b_aggregator_split.sql) — с делёжкой счетов-агрегаторов 40891 и 40892.
 \set ON_ERROR_STOP on
 \timing on
 set work_mem = '6GB';
@@ -9,12 +10,12 @@ drop table if exists m.leaf, m.anc, m.node, m.bank_date cascade;
 -- 3.1 Листья. Знак: активные счета с плюсом, пассивные с минусом (как в tree.agr1).
 --     v — исходящий остаток, v0 — входящий, td / tc — обороты по дебету / кредиту, g — валовая сумма остатков.
 create table m.leaf as
-select r.dat, r.regn, mp.ch_id,
+select r.dat, r.regn, r.ch_id,
        sum(r.ii * (3 - 2 * r.ap)) v,
        sum(r.vi * (3 - 2 * r.ap)) v0,
        sum(r.oia) td, sum(r.oip) tc,
        sum(abs(r.ii)) g
-  from m.r101 r join m.map mp using (konto, ap, dat)
+  from m.r101_leaf r
  group by 1, 2, 3;
 
 -- 3.2 Замыкание дерева: каждый узел получает все листья своего поддерева (в т. ч. лист — сам себя)
